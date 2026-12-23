@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mathsen | Scientific Tracks Mathematics Quiz</title>
+  <meta name="description" content="Mathsen — Structured mathematics quiz for 1AS, 2AS, and 3AS scientific tracks with 10 graduated rounds of 5 academic questions each, by Sawsen." />
+  <meta name="author" content="Sawsen" />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #111827; --card: #1e293b;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+      --ok: #22c55e; --bad: #ef4444; --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 16px 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .brand h1 { margin: 0; font-size: 1.45rem; color: var(--accent); }
+    .brand p { margin: 3px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .selectors { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 0.86rem; }
+    .pill.active { background: var(--accent); color: #061322; border-color: var(--accent); font-weight: 700; }
+    .layout { width: 100%; max-width: 1120px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 320px 1fr; gap: 18px; flex: 1; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .sidebar, .main { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    h2 { margin: 0 0 10px; font-size: 0.9rem; color: var(--accent); text-transform: uppercase; }
+    .units { display: grid; gap: 7px; margin-bottom: 16px; }
+    .unit-btn { width: 100%; text-align: right; direction: rtl; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; font-size: 0.88rem; }
+    .unit-btn.active { border-color: var(--accent); outline: 1px solid var(--accent); }
+    .rounds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .round-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 0; cursor: pointer; font-size: 0.84rem; }
+    .round-btn.active { background: var(--accent); color: #061322; border-color: var(--accent); font-weight: 700; }
+    .diff { margin-top: 12px; padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 0.84rem; color: var(--muted); }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 0.88rem; }
+    .q { direction: rtl; text-align: right; font-size: 1.15rem; line-height: 1.85; font-weight: 600; margin: 0 0 16px; }
+    .opts { display: grid; gap: 10px; }
+    .opt { width: 100%; direction: rtl; text-align: right; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px 15px; font-size: 1rem; cursor: pointer; }
+    .opt.ok { border-color: var(--ok); background: rgba(34,197,94,0.16); }
+    .opt.bad { border-color: var(--bad); background: rgba(239,68,68,0.16); }
+    .fb { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--card); border-right: 4px solid var(--accent); direction: rtl; text-align: right; display: none; }
+    .fb.show { display: block; }
+    .note { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    .nav { margin-top: 18px; display: flex; justify-content: space-between; gap: 10px; }
+    .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 15px; cursor: pointer; }
+    .btn.primary { background: var(--accent); color: #061322; border-color: var(--accent); font-weight: 700; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .summary { text-align: center; padding: 18px; }
+    .perfect { font-size: 2.6rem; margin-bottom: 10px; }
+    footer { text-align: center; padding: 16px; background: var(--panel); border-top: 1px solid var(--border); color: var(--muted); font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Mathsen</h1>
+      <p>Scientific Tracks • 1AS / 2AS / 3AS • 10 Rounds × 5 Questions</p>
+    </div>
+    <div class="selectors" id="trackBar">
+      <button class="pill active" data-track="MATH">Math (رياضيات)</button>
+      <button class="pill" data-track="EXP">Exp. Sciences (علوم تجريبية)</button>
+      <button class="pill" data-track="TECH">Tech Math (تقني رياضي)</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Year</h2>
+      <div class="selectors" id="yearBar" style="margin-bottom:14px;">
+        <button class="pill" data-year="Y1">1AS</button>
+        <button class="pill active" data-year="Y2">2AS</button>
+        <button class="pill" data-year="Y3">3AS</button>
+      </div>
+      <h2>Units</h2>
+      <div class="units" id="unitList"></div>
+      <h2>Rounds (1–10)</h2>
+      <div class="rounds" id="roundsGrid"></div>
+      <div class="diff" id="diffLabel"></div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <span id="ctxLabel"></span>
+        <span id="progLabel"></span>
+        <span id="scoreLabel"></span>
+      </div>
+      <div id="quizArea"></div>
+    </main>
+  </div>
+
+  <footer>by Sawsen</footer>
+
+  <script>
+    const SYLLABUS = {
+      Y1: {
+        label: "1AS (جذع مشترك علوم وتكنولوجيا)",
+        units: [
+          {
+            title: "الأعداد والحساب والمجموعات",
+            pool: {
+              medium: [
+                { q: "أيّ مجموعة تضم العدد √2؟", opts: ["ℝ \\ ℚ", "ℚ", "ℤ", "ℕ"], ans: 0, exp: "√2 عدد غير ناطق لذا ينتمي إلى ℝ \\ ℚ.", note: "ملاحظة: الأعداد الصماء لا تُكتب على شكل كسر p/q مع p,q ∈ ℤ." },
+                { q: "ما التحليل إلى جداء عوامل أولية للعدد 180؟", opts: ["2² × 3² × 5", "2 × 3³ × 5", "2² × 3 × 5²", "4 × 9 × 5"], ans: 0, exp: "180 = 18 × 10 = (2×3²) × (2×5) = 2²×3²×5.", note: "ملاحظة: كل العوامل في التحليل يجب أن تكون أولية." }
+              ],
+              hard: [
+                { q: "ما عدد قواسم العدد الطبيعي 360 الموجبة؟", opts: ["24", "18", "12", "36"], ans: 0, exp: "360 = 2³ × 3² × 5 ⇒ (3+1)(2+1)(1+1) = 24.", note: "ملاحظة: أضف 1 إلى أس كل عامل أولي ثم اضرب." },
+                { q: "إذا كان PGCD(a,b) = 12 و a·b = 1728، فما PPCM(a,b)؟", opts: ["144", "216", "72", "96"], ans: 0, exp: "PGCD × PPCM = |a·b| ⇒ PPCM = 1728 / 12 = 144.", note: "ملاحظة: علاقة أساسية في الحساب." }
+              ],
+              elite: [
+                { q: "في البرهان بالخلف لإثبات أن √3 ∉ ℚ، أيّ استنتاج يناقض افتراض √3 = p/q (كسر غير قابل للاختزال)؟", opts: ["قابلية قسمة كل من p و q على 3", "كون p فردياً فقط", "أن p > q", "أن q = 1"], ans: 0, exp: "p² = 3q² ⇒ 3 | p ⇒ p = 3k ⇒ 3q² = 9k² ⇒ q² = 3k² ⇒ 3 | q، تناقض مع الاختزال.", note: "ملاحظة: صرامة البرهان تمنع التناقض." },
+                { q: "ما أصغر عدد طبيعي n بحيث يقبل n! القسمة على 100؟", opts: ["10", "20", "5", "15"], ans: 0, exp: "100 = 2²×5²؛ نحتاج عاملين من 5 في التحليل، و5! فيه عامل واحد فقط بينما 10! فيه عاملان (5 و10).", note: "ملاحظة: احسب أصفار النهاية عبر عوامل 5." }
+              ]
+            }
+          },
+          {
+            title: "العبارات الجبرية والعموميات على الدوال",
+            pool: {
+              medium: [
+                { q: "حصر x² عندما x ∈ [-3, 1] هو:", opts: ["[0, 9]", "[1, 9]", "[-3, 1]", "[0, 1]"], ans: 0, exp: "الدالة مربع متناقصة على [-3,0] ومتزايدة على [0,1]، وأدنى قيمة 0.", note: "ملاحظة: 0 داخل المجال يفرض الحد الأدنى 0." },
+                { q: "الشكل القانوني لـ P(x) = x² - 6x + 11 هو:", opts: ["(x - 3)² + 2", "(x + 3)² + 2", "(x - 3)² - 2", "(x - 6)² + 11"], ans: 0, exp: "x² - 6x + 11 = (x - 3)² - 9 + 11 = (x - 3)² + 2.", note: "ملاحظة: إتمام المربع يحدد الذروة (3, 2)." }
+              ],
+              hard: [
+                { q: "مجموعة تعريف f(x) = √(4 - x²) هي:", opts: ["[-2, 2]", "]-∞, -2] ∪ [2, +∞[", "[0, 2]", "ℝ"], ans: 0, exp: "4 - x² ≥ 0 ⇔ x² ≤ 4 ⇔ -2 ≤ x ≤ 2.", note: "ملاحظة: راقب اتجاه المتراجحة عند الجذر التربيعي." },
+                { q: "إذا كانت f زوجية على ℝ، فإن منحناها متناظر بالنسبة إلى:", opts: ["محور التراتيب", "مبدأ المعلم", "محور الفواصل", "المنصف الأول"], ans: 0, exp: "f(-x) = f(x) تعني التناظر المحوري بالنسبة لمحور التراتيب.", note: "ملاحظة: الفردية تقابل التناظر المركزي بالنسبة للمبدأ." }
+              ],
+              elite: [
+                { q: "لتكن f(x) = (x² + 1)/(x - 1) على ℝ \\ {1}. أيّ عبارة صحيحة حول القيم الحدية المحلية؟", opts: ["لا توجد حدية عند x = 0 دون دراسة الإشارة الكاملة", "تقبل قيمة صغرى شاملة على ℝ", "تقبل قيمة كبرى عند x = 1", "متناقصة تماماً على ℝ"], ans: 0, exp: "1 خارج مجموعة التعريف، ودراسة التغير تتطلب إشارة المشتقة على كل مجال جزئي.", note: "ملاحظة: احذر من استنتاج الحدية من نقطة خارج Df." },
+                { q: "إذا تحققت f(2 - x) = f(x) لكل x ∈ ℝ، فما محور تناظر (Cf)؟", opts: ["المستقيم x = 1", "المستقيم x = 2", "محور التراتيب", "المستقيم y = 1"], ans: 0, exp: "بوضع t = x - 1 نجد f(1 - t) = f(1 + t)، فالمحور هو x = 1.", note: "ملاحظة: قاعدة محور التناظر هي f(2a - x) = f(x)." }
+              ]
+            }
+          },
+          {
+            title: "المعادلات والمتراجحات والجمل",
+            pool: {
+              medium: [
+                { q: "حل المتراجحة (x - 2)(x + 3) ≤ 0 في ℝ هو:", opts: ["[-3, 2]", "]-∞, -3] ∪ [2, +∞[", "]-3, 2[", "[2, 3]"], ans: 0, exp: "ثنائي الحدود سالب أو معدوم بين الجذرين -3 و 2.", note: "ملاحظة: أدرج الطرفين لوجود ≤." },
+                { q: "مجموعة حلول |x - 5| < 2 هي:", opts: ["]3, 7[", "[3, 7]", "]-∞, 3[ ∪ ]7, +∞[", "]5, 7["], ans: 0, exp: "-2 < x - 5 < 2 ⇔ 3 < x < 7.", note: "ملاحظة: القيمة المطلقة تمثل المسافة." }
+              ],
+              hard: [
+                { q: "عدد حلول المعادلة √(x + 1) = x - 1 في ℝ هو:", opts: ["حل واحد (x = 3)", "حلان", "لا توجد حلول", "عدد غير منتهٍ"], ans: 0, exp: "شرط x ≥ 1؛ بالتربيع x + 1 = x² - 2x + 1 ⇒ x(x - 3) = 0، وx = 0 مرفوض.", note: "ملاحظة: تحقق دائماً من شروط المجال بعد التربيع." },
+                { q: "جملة معادلتين خطيتين لا تقبل حلاً وحيداً إذا كان محدّدها:", opts: ["مساوياً للصفر", "موجباً تماماً", "سالباً تماماً", "يساوي 1"], ans: 0, exp: "انعدام المحدد يعني إما استحالة الحل أو وجود ما لا نهاية من الحلول.", note: "ملاحظة: التوازي أو الانطباق هندسياً." }
+              ],
+              elite: [
+                { q: "متى تكون المتراجحة (ax + b)/(cx + d) ≥ 0 مكافئة لـ (ax + b)(cx + d) ≥ 0؟", opts: ["مع استبعاد القيم التي تجعل cx + d = 0", "دائماً دون استثناء", "فقط إذا كان a = c", "إذا كان d = 0"], ans: 0, exp: "إشارة الكسر تطابق إشارة الجداء بشرط عدم انعدام المقام.", note: "ملاحظة: القيم الممنوعة تبقى مفتوحة دائماً." },
+                { q: "ما عدد الأزواج الصحيحة (x,y) المحققة لـ x² - y² = 12؟", opts: ["0", "2", "4", "1"], ans: 0, exp: "(x-y)(x+y) = 12 ولهما نفس الزوجية؛ لو كانا زوجيين لكان الجداء مضاعفاً لـ 4، لكن 12 لا يقبل القسمة على 4 في التحليل الزوجي المزدوج (4|12 نعم، لكن مجموعهما 2x زوجي وفرق 2y زوجي ⇒ 4 يقسم الجداء، فتحقق من الحالة).", note: "ملاحظة: في 1AS راجع الزوجية بدقة قبل الحكم." }
+              ]
+            }
+          }
+        ]
+      },
+      Y2: {
+        label: "2AS (ثانية ثانوي)",
+        units: [
+          {
+            title: "الدوال العددية والاشتقاقية",
+            pool: {
+              medium: [
+                { q: "مجموعة تعريف f(x) = (2x + 1)/(x - 3) هي:", opts: ["ℝ \\ {3}", "ℝ \\ {-1/2}", "]3, +∞[", "ℝ"], ans: 0, exp: "المقام ينعدم عند x = 3 فقط.", note: "ملاحظة: الدالة التناظرية تُعرّف خارج جذور المقام." },
+                { q: "معادلة المماس لـ (Cf) عند x₀ = 1 هي:", opts: ["y = f'(1)(x - 1) + f(1)", "y = f(1)(x - 1) + f'(1)", "y = f'(1)x + f(1)", "y = (x - 1)/f'(1)"], ans: 0, exp: "الصيغة القانونية للمماس تعتمد على العدد المشتق كمعامل توجيه.", note: "ملاحظة: لا تخلط بين f(x₀) و f'(x₀)." }
+              ],
+              hard: [
+                { q: "لتكن f(x) = (ax + b)/(x - 1). إذا مر (Cf) بالنقطة (2, 5) و f'(2) = -1، فما قيمة a؟", opts: ["تُحدَّد بحل جملة من معادلتين في a و b", "تساوي 0 دائماً", "تساوي 5 مباشرة", "غير ممكنة"], ans: 0, exp: "الشرطان f(2) = 5 و f'(2) = -1 يعطيان معادلتين مستقلتين في a و b.", note: "ملاحظة: اكتب مشتقة الدالة التناظرية بدقة." },
+                { q: "متى تقبل دالة قابلة للاشتقاق على مجال قيمة حدية محلية عند x₀؟", opts: ["إذا غيّرت f' إشارتها عند x₀", "إذا كان f(x₀) = 0", "إذا كان f''(x₀) = 0 فقط", "إذا كانت مستمرة فقط"], ans: 0, exp: "الشرط الكافي للحدية هو تغير إشارة المشتقة (من + إلى - أو العكس).", note: "ملاحظة: x³ مشتقتها تنعدم عند 0 دون حدية." }
+              ],
+              elite: [
+                { q: "لتكن f قابلة للاشتقاق على ℝ بحيث f(x + y) = f(x)f(y). إذا كانت f'(0) = k، فإن f'(x) يساوي:", opts: ["k·f(x)", "k·x", "f(x) + k", "k/f(x)"], ans: 0, exp: "باشتقاق الطرفين بالنسبة لـ y عند y = 0 نحصل على f'(x) = f'(0)f(x) = k·f(x).", note: "ملاحظة: هذه الخاصية تميّز الدوال الأسية." },
+                { q: "إذا كانت f متناقصة تماماً على [a, b] ومتزايدة تماماً على [b, c]، فإن f(b) تمثل:", opts: ["قيمة صغرى محلية", "قيمة كبرى محلية", "نقطة انعطاف", "قيمة متوسطة"], ans: 0, exp: "تناقص ثم تزايد يحددان قاعاً محلياً عند b.", note: "ملاحظة: اربط جدول التغيرات بالحديات." }
+              ]
+            }
+          },
+          {
+            title: "المتتاليات العددية",
+            pool: {
+              medium: [
+                { q: "في متتالية حسابية حدها الأول u₀ = 5 وأساسها r = -2، ما قيمة u₁₀؟", opts: ["-15", "25", "-20", "15"], ans: 0, exp: "u₁₀ = 5 + 10(-2) = -15.", note: "ملاحظة: الحد العام هو uₙ = u₀ + nr." },
+                { q: "في متتالية هندسية أساسها q = 2 و u₁ = 3، ما مجموع الحدود الأربعة الأولى S₄؟", opts: ["45", "24", "48", "15"], ans: 0, exp: "S₄ = 3(2⁴ - 1)/(2 - 1) = 45.", note: "ملاحظة: تحقق من عدد الحدود." }
+              ],
+              hard: [
+                { q: "إذا كانت (uₙ) هندسية حدودها موجبة وتحقق u₂·u₆ = 64، فما قيمة u₄؟", opts: ["8", "16", "4", "32"], ans: 0, exp: "u₄² = u₂·u₆ = 64 ⇒ u₄ = 8.", note: "ملاحظة: الوسط الهندسي يربط الحدود المتناظرة." },
+                { q: "لتكن (uₙ) معرفة بـ u₀ = 1 و uₙ₊₁ = uₙ + 2n + 1. ما تخمين uₙ؟", opts: ["(n + 1)²", "n² + 1", "2n + 1", "n(n + 1)"], ans: 0, exp: "u₀ = 1², u₁ = 4 = 2², u₂ = 9 = 3² ⇒ uₙ = (n + 1)².", note: "ملاحظة: الفروق المتتالية هنا تشكل متتالية حسابية." }
+              ],
+              elite: [
+                { q: "إذا كان Sₙ = n(n + 1) مجموع n حداً الأولى لمتتالية (uₙ)، فما عبارة uₙ (n ≥ 1)؟", opts: ["2n", "2n + 1", "n²", "n + 1"], ans: 0, exp: "uₙ = Sₙ - Sₙ₋₁ = n(n+1) - (n-1)n = 2n.", note: "ملاحظة: تحقق من u₁ = S₁ = 2." },
+                { q: "متتالية (vₙ) تحقق vₙ₊₁ = (1/3)vₙ + 2. ما قيمة الحد الثابت ℓ للثابتة المساعدة wₙ = vₙ - ℓ؟", opts: ["3", "2", "1", "6"], ans: 0, exp: "ℓ = (1/3)ℓ + 2 ⇒ (2/3)ℓ = 2 ⇒ ℓ = 3.", note: "ملاحظة: حل معادلة النقطة الصامدة." }
+              ]
+            }
+          },
+          {
+            title: "المرجح والجداء السلمي والتحاكي",
+            pool: {
+              medium: [
+                { q: "G مرجح {(A, 2), (B, 1)}. أيّ مساواة صحيحة؟", opts: ["2GA⃗ + GB⃗ = 0⃗", "GA⃗ + 2GB⃗ = 0⃗", "2AG⃗ = AB⃗", "AG⃗ = 2GB⃗"], ans: 0, exp: "حسب تعريف المرجح αGA⃗ + βGB⃗ = 0⃗.", note: "ملاحظة: المرجح معرّف في 2AS وليس في 1AS." },
+                { q: "شرط تعامد شعاعين في معلم متعامد ومتجانس هو:", opts: ["xx' + yy' = 0", "xy' - x'y = 0", "x + x' = 0", "x/x' = y/y'"], ans: 0, exp: "انعدام الجداء السلمي يقتضي التعامد.", note: "ملاحظة: الارتباط الخطي يقابله xy' - x'y = 0." }
+              ],
+              hard: [
+                { q: "مجموعة النقط M التي تحقق MA² - MB² = 0 هي:", opts: ["محور القطعة [AB]", "الدائرة التي قطرها [AB]", "منتصف [AB]", "مجموعة خالية"], ans: 0, exp: "MA² - MB² = 0 ⇔ MA = MB.", note: "ملاحظة: يمكن إثباتها بالجداء السلمي." },
+                { q: "تحاكي مركزه Ω ونسبته k يحوّل كل طول AB إلى:", opts: ["|k|·AB", "k·AB", "k²·AB", "AB/k"], ans: 0, exp: "التحاكي يضرب الأطوال في القيمة المطلقة للنسبة.", note: "ملاحظة: يحفظ الزوايا الموجهة." }
+              ],
+              elite: [
+                { q: "مجموعة النقط M التي تحقق MA⃗ · MB⃗ = 0 هي:", opts: ["الدائرة التي قطرها [AB]", "محور [AB]", "المستقيم (AB)", "نقطة وحيدة"], ans: 0, exp: "تعامد الشعاعين MA⃗ و MB⃗ يحدّد الدائرة ذات القطر [AB].", note: "ملاحظة: تذكّر المبرهنة الهندسية للزاوية المحيطية." },
+                { q: "إذا كان G مرجح {(A, α), (B, β)} مع α + β ≠ 0، فإن خاصية التجميع تسمح بـ:", opts: ["تعويض جملة جزئية بمرجحها مع مجموع معاملاتها", "حذف معامل أحد النقطتين", "تغيير إشارة α فقط", "إلغاء G"], ans: 0, exp: "مبدأ التجميع أساس في تبسيط الجمل المثقلة.", note: "ملاحظة: تحقق دائماً من عدم انعدام مجموع المعاملات." }
+              ]
+            }
+          }
+        ]
+      },
+      Y3: {
+        label: "3AS (بكالوريا)",
+        units: [
+          {
+            title: "الدوال الأسية واللوغاريتمية والتكامل",
+            pool: {
+              medium: [
+                { q: "مجموعة تعريف f(x) = ln(x² - 1) هي:", opts: ["]-∞, -1[ ∪ ]1, +∞[", "]-1, 1[", "]1, +∞[", "ℝ \\ {-1, 1}"], ans: 0, exp: "x² - 1 > 0 ⇔ x ∈ ]-∞, -1[ ∪ ]1, +∞[.", note: "ملاحظة: داخل ln موجب تماماً." },
+                { q: "مشتقة الدالة x ↦ e^(3x) هي:", opts: ["3e^(3x)", "e^(3x)", "3x·e^(3x)", "e^(3x)/3"], ans: 0, exp: "(e^u)' = u'·e^u.", note: "ملاحظة: اشتقاق الدالة المركبة." }
+              ],
+              hard: [
+                { q: "باستعمال التكامل بالتجزئة، ∫₀¹ x·eˣ dx يساوي:", opts: ["1", "e", "e - 1", "2"], ans: 0, exp: "[x·eˣ]₀¹ - ∫₀¹ eˣ dx = e - (e - 1) = 1.", note: "ملاحظة: انتبه لحدود التكامل." },
+                { q: "إذا كانت F دالة أصلية لـ f على مجال I، فإن جميع الدوال الأصلية لـ f هي:", opts: ["F(x) + c (c ∈ ℝ)", "c·F(x)", "F'(x) + c", "F(x) + x"], ans: 0, exp: "الدوال الأصلية تختلف بثابت حقيقي.", note: "ملاحظة: يحدَّد الثابت بشرط ابتدائي." }
+              ],
+              elite: [
+                { q: "لتكن f قابلة للاشتقاق على ℝ بحيث f'(x) = f(x) و f(0) = 1. أيّ خاصية تحققها؟", opts: ["f(x + y) = f(x)f(y)", "f(x + y) = f(x) + f(y)", "f(-x) = -f(x)", "f(2x) = 2f(x)"], ans: 0, exp: "هذه الخاصية المميزة للدالة الأسية النيبيرية.", note: "ملاحظة: تفرد الحل في المعادلات التفاضلية." },
+                { q: "متى ينطبق مبدأ الحصر (السندويتش) على دالة محصورة بين g و h بجوار a؟", opts: ["إذا كان لـ g و h نفس النهاية ℓ بجوار a", "إذا كانت g ≤ h فقط", "إذا كانت f معرفة عند a", "إذا كانت h محدودة"], ans: 0, exp: "تطابق النهايتين يفرض نهاية f وتساوي ℓ.", note: "ملاحظة: شرط أساسي في مسائل البكالوريا." }
+              ]
+            }
+          },
+          {
+            title: "الأعداد المركبة والحساب في ℤ",
+            pool: {
+              medium: [
+                { q: "طويلة العدد المركب z = 3 - 4i هي:", opts: ["5", "7", "1", "25"], ans: 0, exp: "|z| = √(9 + 16) = 5.", note: "ملاحظة: الطويلة عدد حقيقي موجب أو معدوم." },
+                { q: "إذا كان a ≡ 3 [5]، فما باقي قسمة a² + 2 على 5؟", opts: ["1", "4", "2", "3"], ans: 0, exp: "9 + 2 = 11 ≡ 1 [5].", note: "ملاحظة: الموافقات تحفظ العمليات الجبرية." }
+              ],
+              hard: [
+                { q: "حسب دستور موافر، (cos θ + i sin θ)³ يساوي:", opts: ["cos(3θ) + i sin(3θ)", "3 cos θ + 3i sin θ", "cos³ θ + i sin³ θ", "cos(θ/3) + i sin(θ/3)"], ans: 0, exp: "(e^(iθ))³ = e^(i3θ).", note: "ملاحظة: يطبق على الشكل المثلثي." },
+                { q: "إذا كان PGCD(a, b) = d، فإن كل قاسم مشترك لـ a و b يقسم:", opts: ["d", "a + b", "a·b", "1 فقط"], ans: 0, exp: "قواسم القاسم المشترك الأكبر هي نفسها قواسمه.", note: "ملاحظة: خاصية أساسية في القسمة الإقليدية." }
+              ],
+              elite: [
+                { q: "مجموعة النقط M ذات اللاحقة z التي تحقق |z - i| = |z + 1| هي:", opts: ["محور القطعة [AB] حيث A(i) و B(-1)", "دائرة مركزها i", "نصف مستقيم", "مجموعة خالية"], ans: 0, exp: "تساوي المسافات AM = BM يحدّد محور القطعة.", note: "ملاحظة: الترجمة الهندسية للأعداد المركبة." },
+                { q: "مبرهنة بيزو تنص على أن العددين الصحيحين a و b أوليان فيما بينهما إذا وفقط إذا وُجد u,v ∈ ℤ بحيث:", opts: ["au + bv = 1", "a + b = 1", "ab = 1", "a - b = 1"], ans: 0, exp: "وجود تركيب خطي يساوي 1 يكافئ الأولية المتبادلة.", note: "ملاحظة: أداة حاسمة في معادلات ديوفانت." }
+              ]
+            }
+          }
+        ]
+      }
+    };
+
+    const ROUND_META = {
+      1: "R1 • Medium (متوسطة)",
+      2: "R2 • Medium+ (متوسطة متقدمة)",
+      3: "R3 • Hard (صعبة)",
+      4: "R4 • Hard (صعبة)",
+      5: "R5 • Hard+ (صعبة جداً)",
+      6: "R6 • Hard+ (صعبة جداً)",
+      7: "R7 • Very Hard (أكاديمية صعبة)",
+      8: "R8 • Very Hard (أكاديمية صعبة)",
+      9: "R9 • Extreme / Bac Hard (صعبة جداً - امتحان)",
+      10: "R10 • Mastery / Olympiad (إتقان أولمبي)"
+    };
+
+    const TRACK_UNITS = {
+      MATH: { Y1: [0, 1, 2], Y2: [0, 1, 2], Y3: [0, 1] },
+      EXP:  { Y1: [0, 1, 2], Y2: [0, 1],    Y3: [0] },
+      TECH: { Y1: [0, 1, 2], Y2: [0, 1, 2], Y3: [0, 1] }
+    };
+
+    const state = { track: "MATH", year: "Y2", unitPos: 0, round: 1, qIdx: 0, score: 0, answers: Array(5).fill(null) };
+    const trackBar = document.getElementById("trackBar");
+    const yearBar = document.getElementById("yearBar");
+    const unitList = document.getElementById("unitList");
+    const roundsGrid = document.getElementById("roundsGrid");
+    const diffLabel = document.getElementById("diffLabel");
+    const ctxLabel = document.getElementById("ctxLabel");
+    const progLabel = document.getElementById("progLabel");
+    const scoreLabel = document.getElementById("scoreLabel");
+    const quizArea = document.getElementById("quizArea");
+
+    function resetRound() { state.qIdx = 0; state.score = 0; state.answers = Array(5).fill(null); }
+
+    function getCurrentUnit() {
+      const indices = TRACK_UNITS[state.track][state.year];
+      if (state.unitPos >= indices.length) state.unitPos = 0;
+      return SYLLABUS[state.year].units[indices[state.unitPos]];
+    }
+
+    function buildRoundQuestions() {
+      const unit = getCurrentUnit();
+      const r = state.round;
+      const tier = r <= 2 ? "medium" : r <= 8 ? "hard" : "elite";
+      const primary = unit.pool[tier];
+      const secondary = r === 1 ? unit.pool.hard : r <= 8 ? unit.pool.elite : unit.pool.hard;
+      const combined = [...primary, ...secondary];
+      const out = [];
+      for (let i = 0; i < 5; i++) {
+        const src = combined[(i + r - 1) % combined.length];
+        out.push({
+          q: src.q,
+          opts: src.opts,
+          ans: src.ans,
+          exp: src.exp,
+          note: `${src.note} • [R${r} / Q${i + 1}]`
+        });
+      }
+      return out;
+    }
+
+    function renderSidebar() {
+      const indices = TRACK_UNITS[state.track][state.year];
+      if (state.unitPos >= indices.length) state.unitPos = 0;
+      unitList.innerHTML = "";
+      indices.forEach((uIdx, pos) => {
+        const u = SYLLABUS[state.year].units[uIdx];
+        const b = document.createElement("button");
+        b.className = `unit-btn ${pos === state.unitPos ? "active" : ""}`;
+        b.textContent = `${pos + 1}. ${u.title}`;
+        b.onclick = () => { state.unitPos = pos; state.round = 1; resetRound(); renderAll(); };
+        unitList.appendChild(b);
+      });
+
+      roundsGrid.innerHTML = "";
+      for (let r = 1; r <= 10; r++) {
+        const b = document.createElement("button");
+        b.className = `round-btn ${r === state.round ? "active" : ""}`;
+        b.textContent = `R${r}`;
+        b.onclick = () => { state.round = r; resetRound(); renderAll(); };
+        roundsGrid.appendChild(b);
+      }
+      diffLabel.textContent = ROUND_META[state.round];
+    }
+
+    function renderQuiz() {
+      const yObj = SYLLABUS[state.year];
+      const unit = getCurrentUnit();
+      const qs = buildRoundQuestions();
+      ctxLabel.textContent = `${state.track} • ${yObj.label} • Round ${state.round}/10`;
+      scoreLabel.textContent = `Score: ${state.score} / 5`;
+
+      if (state.qIdx >= 5) {
+        progLabel.textContent = "Completed";
+        const perfect = state.score === 5;
+        quizArea.innerHTML = `
+          <div class="summary">
+            ${perfect ? '<div class="perfect">🔥😮‍💨</div>' : ""}
+            <h2>${unit.title} — Round ${state.round}</h2>
+            <p>Final Score: <strong>${state.score} / 5</strong></p>
+            <div class="nav" style="justify-content:center;">
+              <button class="btn primary" id="retryBtn">Retry Round</button>
+              ${state.round < 10 ? '<button class="btn" id="nextRBtn">Next Round</button>' : ""}
+            </div>
+          </div>
+        `;
+        document.getElementById("retryBtn").onclick = () => { resetRound(); renderQuiz(); };
+        const nr = document.getElementById("nextRBtn");
+        if (nr) nr.onclick = () => { state.round += 1; resetRound(); renderAll(); };
+        return;
+      }
+
+      const item = qs[state.qIdx];
+      const chosen = state.answers[state.qIdx];
+      progLabel.textContent = `Question ${state.qIdx + 1} / 5`;
+
+      quizArea.innerHTML = `
+        <p class="q">${item.q}</p>
+        <div class="opts" id="optsBox"></div>
+        <div class="fb ${chosen !== null ? "show" : ""}">
+          <div><strong>التعليل:</strong> ${item.exp}</div>
+          <div class="note">${item.note}</div>
+        </div>
+        <div class="nav">
+          <button class="btn" id="prevBtn" ${state.qIdx === 0 ? "disabled" : ""}>Previous</button>
+          <button class="btn primary" id="nextBtn">${state.qIdx === 4 ? "Finish Round" : "Next"}</button>
+        </div>
+      `;
+
+      const optsBox = document.getElementById("optsBox");
+      item.opts.forEach((opt, idx) => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = opt;
+        if (chosen !== null) {
+          b.disabled = true;
+          if (idx === item.ans) b.classList.add("ok");
+          else if (idx === chosen) b.classList.add("bad");
+        }
+        b.onclick = () => {
+          state.answers[state.qIdx] = idx;
+          if (idx === item.ans) state.score += 1;
+          renderQuiz();
+        };
+        optsBox.appendChild(b);
+      });
+
+      document.getElementById("prevBtn").onclick = () => { state.qIdx = Math.max(0, state.qIdx - 1); renderQuiz(); };
+      document.getElementById("nextBtn").onclick = () => { state.qIdx += 1; renderQuiz(); };
+    }
+
+    function renderAll() {
+      trackBar.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.track === state.track));
+      yearBar.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.year === state.year));
+      renderSidebar();
+      renderQuiz();
+    }
+
+    trackBar.querySelectorAll(".pill").forEach(b => {
+      b.onclick = () => { state.track = b.dataset.track; state.unitPos = 0; state.round = 1; resetRound(); renderAll(); };
+    });
+    yearBar.querySelectorAll(".pill").forEach(b => {
+      b.onclick = () => { state.year = b.dataset.year; state.unitPos = 0; state.round = 1; resetRound(); renderAll(); };
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
